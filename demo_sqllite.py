@@ -24,7 +24,7 @@ DB_NAME = "uber.db"        # Change to your SQLite database filename
 # ===========================
 
 st.set_page_config(
-    page_title="Text-to-SQL Assistant",
+    page_title="Text-to-SQL Assistant v2",
     page_icon="🗄️",
     layout="wide"
 )
