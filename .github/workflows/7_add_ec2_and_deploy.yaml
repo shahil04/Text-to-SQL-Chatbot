@@ -55,12 +55,12 @@ jobs:
           key: ${{ secrets.EC2_KEY }}
           script: |
             # Download the published image from Docker Hub.
-            docker pull ${{ env.IMAGE_NAME }}:v1.0
+            sudo docker pull ${{ env.IMAGE_NAME }}:v1.0
             # Stop and remove the previous container if it exists.
-            docker stop text-to-sql-chatbot || true
+            sudo docker stop text-to-sql-chatbot || true
             docker rm text-to-sql-chatbot || true
             # Start the new container and keep port 8501 private to the EC2 host.
-            docker run -d \
+            sudo docker run -d \
               --restart=always \
               -p 8501:8501 \
               --name text-to-sql-chatbot \
