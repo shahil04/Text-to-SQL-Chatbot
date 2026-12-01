@@ -58,7 +58,7 @@ jobs:
             sudo docker pull ${{ env.IMAGE_NAME }}:v1.0
             # Stop and remove the previous container if it exists.
             sudo docker stop text-to-sql-chatbot || true
-            docker rm text-to-sql-chatbot || true
+            sudo docker rm text-to-sql-chatbot || true
             # Start the new container and keep port 8501 private to the EC2 host.
             sudo docker run -d \
               --restart=always \
