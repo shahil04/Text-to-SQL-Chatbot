@@ -44,7 +44,7 @@ pipeline {
             steps {
                 sh '''
                     set -eu
-                    uv run --python 3.12 python -c "import sqlite3; connection = sqlite3.connect('uber.db'); result = connection.execute('PRAGMA integrity_check').fetchone()[0]; connection.close(); print('Database:', result); raise SystemExit(result != 'ok')"
+                    uv run --pythons 3.12 python -c "import sqlite3; connection = sqlite3.connect('uber.db'); result = connection.execute('PRAGMA integrity_check').fetchone()[0]; connection.close(); print('Database:', result); raise SystemExit(result != 'ok')"
                 '''
             }
         }
