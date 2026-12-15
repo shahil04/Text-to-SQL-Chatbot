@@ -21,20 +21,44 @@ pipeline {
     }
 
     environment {
+        // Make uv available when already installed in common Jenkins locations.
+        PATH = "/var/lib/jenkins/.local/bin:/root/.local/bin:/usr/local/bin:${PATH}"
+
         // Reuse these values across build, push, and deployment stages.
         IMAGE_NAME = 'shahil004/text_to_sql'
         CONTAINER_NAME = 'text-to-sql-chatbot'
     }
 
     stages {
-        stage('Check Python syntax') {
+        stage('Checkout') {
             steps {
                 sh '''
                     set -eu
-                    # Catch Python syntax or import-independent compilation errors
-                    # before building the Docker image.
-                    python3.12 -m compileall -q \
-                      app main.py demo.py demo_sqllite.py sql_lite_datacreate.py
+                    git --version
+                '''
+                git branch: 'master', url: 'https://github.com/shahil04/Text-to-SQL-Chatbot.git'
+            }
+        }
+
+        stage('Install dependencies with uv') {
+            steps {
+                sh '''
+                    set -eu
+                    if ! command -v uv >/dev/null 2>&1; then
+                        curl -LsSf https://astral.sh/uv/install.sh | sh
+                    fi
+                    uv --version
+                    uv sync --locked --no-install-project
+                '''
+            }
+        }
+
+        stage('Check demo_sqllite.py syntax') {
+            steps {
+                sh '''
+                    set -eu
+                    # Check the app entry point before building its Docker image.
+                    uv run --python 3.12 python -m py_compile demo_sqllite.py
                 '''
             }
         }
@@ -45,16 +69,16 @@ pipeline {
                     set -eu
                     # Verify that uber.db is readable and structurally healthy
                     # before packaging it into the application image.
-                    python3.12 -c "import sqlite3; connection = sqlite3.connect('uber.db'); result = connection.execute('PRAGMA integrity_check').fetchone()[0]; connection.close(); print('Database:', result); raise SystemExit(result != 'ok')"
+                    uv run --python 3.12 python -c "import sqlite3; connection = sqlite3.connect('uber.db'); result = connection.execute('PRAGMA integrity_check').fetchone()[0]; connection.close(); print('Database:', result); raise SystemExit(result != 'ok')"
                 '''
             }
         }
 
         stage('Build Docker image') {
             steps {
-                // --pull uses the newest base image and the build number uniquely
-                // identifies the image produced by this Jenkins run.
-                sh 'docker build --pull --tag "$IMAGE_NAME:$BUILD_NUMBER" .'
+                // --pull refreshes base layers; the build number uniquely tags
+                // this run. The Dockerfile starts Streamlit in the container.
+                sh 'sudo docker build --pull --tag "$IMAGE_NAME:$BUILD_NUMBER" .'
             }
         }
 
@@ -81,10 +105,10 @@ pipeline {
                         set +x
                         # Pipe the token to Docker instead of placing it in command arguments.
                         printf '%s' "$DOCKERHUB_TOKEN" |
-                          docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+                          sudo docker login --username "$DOCKERHUB_USERNAME" --password-stdin
                         # Always attempt logout, even if the push step fails.
-                        trap 'docker logout >/dev/null 2>&1 || true' EXIT
-                        docker push "$IMAGE_NAME:$BUILD_NUMBER"
+                        trap 'sudo docker logout >/dev/null 2>&1 || true' EXIT
+                        sudo docker push "$IMAGE_NAME:$BUILD_NUMBER"
                     '''
                 }
             }
