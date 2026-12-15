@@ -1,5 +1,5 @@
 # Text-to-SQL Assistant
-
+add github action
 Ask questions in plain English and use an LLM to generate SQL for a database. The Streamlit app can run against the bundled SQLite demo database or a MySQL database you configure. It displays the generated SQL, query results, and a natural-language explanation.
 
 ![Text-to-SQL interface](sql_interface.png)
