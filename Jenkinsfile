@@ -84,12 +84,8 @@ pipeline {
 
         stage('Publish Docker image') {
             when {
-                // Require both master branch and explicit opt-in so only approved
-                // master builds are published.
-                allOf {
-                    branch 'master'
-                    expression { params.DEPLOY_TO_EC2 }
-                }
+                // Publishing remains opt-in but is available from any branch.
+                expression { params.DEPLOY_TO_EC2 }
             }
             steps {
                 withCredentials([
@@ -116,12 +112,8 @@ pipeline {
 
         stage('Deploy to EC2') {
             when {
-                // Run this environment-changing stage only for an explicit
-                // deployment request from the master branch.
-                allOf {
-                    branch 'master'
-                    expression { params.DEPLOY_TO_EC2 }
-                }
+                // Deploy only when explicitly requested, regardless of branch.
+                expression { params.DEPLOY_TO_EC2 }
             }
             steps {
                 sshagent(credentials: ['ec2-ssh-key']) {
