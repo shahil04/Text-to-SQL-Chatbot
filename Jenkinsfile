@@ -139,9 +139,9 @@ pipeline {
                             # The remote command replaces the current container and maps
                             # port 8501 only to EC2 localhost for controlled exposure.
                             ssh -o BatchMode=yes "$DEPLOY_TARGET" \
-                              "sudo docker pull '$IMAGE_NAME:$BUILD_NUMBER' && \
-                              (sudo docker rm -f '$CONTAINER_NAME' || true) && \
-                              sudo docker run -d --restart=always \
+                              "docker pull '$IMAGE_NAME:$BUILD_NUMBER' && \
+                              (docker rm -f '$CONTAINER_NAME' || true) && \
+                              docker run -d --restart=always \
                                 -p 127.0.0.1:8501:8501 \
                                 --name '$CONTAINER_NAME' \
                                 '$IMAGE_NAME:$BUILD_NUMBER'"
