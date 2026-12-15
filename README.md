@@ -49,6 +49,10 @@ need an API key for an AI provider to generate SQL. MySQL is only needed for
 Real Database mode; the Demo mode uses the bundled SQLite database.
 
 For a server deployment, see the [Ubuntu deployment guide](./devops/README.md).
+For Jenkins CI/CD setup, see the
+[step-by-step Jenkins run guide](./step_jenkins_run.md).
+For AWS-native CI/CD, see the
+[AWS CI/CD setup guide](./aws_cicd/cicd_aws_steps.md).
 
 On Windows PowerShell:
 

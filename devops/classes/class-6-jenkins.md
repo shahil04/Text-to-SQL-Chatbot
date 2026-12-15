@@ -5,51 +5,28 @@
 Use Jenkins to check changes to this project with a pipeline running on an
 Ubuntu agent.
 
-## Prepare Jenkins
+## Apply Jenkins to this project
 
-Use an Ubuntu Jenkins agent with Git, `uv`, and build tools installed. The
-agent also needs network access to download Python and packages. Create a
-Pipeline job that loads a `Jenkinsfile` from this repository's branch.
+Follow [Apply Jenkins CI/CD to this project](jenkins_apply.md) to configure a
+Multibranch Pipeline using the repository's root `Jenkinsfile`. It validates
+Python syntax and the SQLite database, builds the Docker image, and documents
+an opt-in Docker Hub and EC2 deployment.
 
-## Add a Jenkinsfile
+For a walkthrough of the pipeline stages, branch conditions, credentials, and
+deployment flow, see
+[Use the Jenkinsfile for this project's CI/CD](jenkinsfile-project-cicd.md).
 
-Create `Jenkinsfile` at the project root:
+For a complete EC2 walkthrough, choose the topology that fits the lesson:
 
-```groovy
-pipeline {
-    agent any
-
-    stages {
-        stage('Install dependencies') {
-            steps {
-                sh '''
-                    set -eu
-                    uv python install 3.12
-                    uv sync --frozen --no-install-project --python 3.12
-                '''
-            }
-        }
-
-        stage('Check Python syntax') {
-            steps {
-                sh '''
-                    .venv/bin/python -m compileall -q \
-                      app main.py demo.py demo_sqllite.py sql_lite_datacreate.py
-                '''
-            }
-        }
-    }
-}
-```
-
-Run the job and review its console output. This pipeline performs dependency
-and syntax checks; it does not deploy the app or need AI-provider credentials.
+- [One Ubuntu EC2 for Jenkins and the app](jenkins-ec2-learning-lab.md) —
+  beginner lab only; builds run on the controller.
+- [Separated Jenkins controller, agent, and app host](jenkins-ec2-production.md) —
+  production-style separation with SSH and deployment credentials.
 
 ## Exercise
 
-Run the pipeline for a feature branch and confirm it fails if a Python syntax
-error is introduced, then fix the error and rerun it.
-
-For a future deployment stage, store credentials in Jenkins' Credentials
-Store, add an approval step, and deploy only from a reviewed branch. Never
-hard-code API keys or database passwords in the `Jenkinsfile`.
+Run the pipeline on a feature branch and confirm that CI passes without
+publishing or deploying. Then, if you have a configured EC2 deployment target,
+run a `master` build with `DEPLOY_TO_EC2` enabled and confirm the image is
+published and the container is updated. Never hard-code credentials in the
+`Jenkinsfile`.
