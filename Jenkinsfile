@@ -77,8 +77,8 @@ pipeline {
         stage('Build Docker image') {
             steps {
                 // --pull refreshes base layers; the build number uniquely tags
-                // this run. The Dockerfile starts Streamlit in the container.
-                sh 'sudo docker build --pull --tag "$IMAGE_NAME:$BUILD_NUMBER" .'
+                // this run. Docker runs as Jenkins, so the agent needs daemon access.
+                sh 'docker build --pull --tag "$IMAGE_NAME:$BUILD_NUMBER" .'
             }
         }
 
@@ -105,10 +105,10 @@ pipeline {
                         set +x
                         # Pipe the token to Docker instead of placing it in command arguments.
                         printf '%s' "$DOCKERHUB_TOKEN" |
-                          sudo docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+                          docker login --username "$DOCKERHUB_USERNAME" --password-stdin
                         # Always attempt logout, even if the push step fails.
-                        trap 'sudo docker logout >/dev/null 2>&1 || true' EXIT
-                        sudo docker push "$IMAGE_NAME:$BUILD_NUMBER"
+                        trap 'docker logout >/dev/null 2>&1 || true' EXIT
+                        docker push "$IMAGE_NAME:$BUILD_NUMBER"
                     '''
                 }
             }
